@@ -22,3 +22,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# 提出フォーム下書き（公開リポジトリには含めない）
+SUBMISSION.md

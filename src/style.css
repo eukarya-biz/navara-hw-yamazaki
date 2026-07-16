@@ -1,0 +1,552 @@
+:root {
+  --bg-panel: rgba(14, 18, 28, 0.72);
+  --bg-panel-solid: rgba(14, 18, 28, 0.92);
+  --border: rgba(255, 255, 255, 0.12);
+  --accent: #ff5a5f;
+  --accent-soft: rgba(255, 90, 95, 0.16);
+  --text: #f2f4f8;
+  --text-dim: #9aa3b2;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --font: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  background: #05070d;
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#main {
+  position: fixed;
+  inset: 0;
+}
+
+/* ---------- 降水オーバーレイ（クリック透過） ---------- */
+#precip {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ---------- 山名ラベル（3D追従・クリック透過） ---------- */
+#overlays {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.peak-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  will-change: transform;
+  transition: opacity 0.35s ease;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+}
+
+.peak-label .label-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border);
+}
+
+.peak-label .label-elev {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.peak-label .label-stem {
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+}
+
+.peak-label .label-dot {
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 10px 2px rgba(255, 90, 95, 0.6);
+}
+
+.peak-label.active .label-name {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ---------- UI パネル ---------- */
+#ui {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 340px;
+  max-width: 86vw;
+  height: 100%;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#ui > * {
+  pointer-events: auto;
+}
+
+#title {
+  padding: 4px 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#lang-toggle {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-solid);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background 0.2s ease;
+}
+
+#lang-toggle:hover {
+  background: rgba(30, 36, 50, 0.95);
+}
+
+#play-toggle {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-solid);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+}
+
+#play-toggle:hover {
+  background: rgba(30, 36, 50, 0.95);
+}
+
+#play-toggle:active {
+  transform: scale(0.94);
+}
+
+#play-toggle.playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(255, 90, 95, 0.4);
+}
+
+.title-main {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 16px rgba(0, 0, 0, 0.6);
+}
+
+.title-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #c7cdd8;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* 現在の山カード */
+#peak-card {
+  flex: none;
+  background: var(--bg-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 16px;
+  box-shadow: var(--shadow);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#peak-card.hidden {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+.card-rank {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-name-ja {
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 3px;
+}
+
+.card-name-en {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.card-elev {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd7a8;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-desc {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #d3d8e0;
+}
+
+/* 山リスト */
+#peak-list {
+  flex: 1 1 auto;
+  min-height: 84px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.peak-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.peak-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.peak-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.peak-item .idx {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  width: 18px;
+}
+
+.peak-item .nm {
+  font-weight: 700;
+}
+
+.peak-item .el {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* コントロール */
+#controls {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 環境コントロール（スライダーデッキ） */
+#deck {
+  background: var(--bg-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 15px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow);
+}
+
+.deck-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.deck-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.deck-sub {
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: var(--text-dim);
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sl-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sl-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #d3d8e0;
+}
+
+.sl-hint {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.sl-val {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-val small {
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-left: 1px;
+}
+
+/* カスタムレンジスライダー（アクセントで塗る） */
+.sl {
+  --f: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--f),
+    rgba(255, 255, 255, 0.12) var(--f),
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.sl::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s ease;
+}
+
+.sl::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.sl::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+}
+
+.sl:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.seg-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#time-control {
+  background: var(--bg-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: var(--shadow);
+}
+
+.tc-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  min-width: 2.6em;
+}
+
+.tc-buttons {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}
+
+.tc-buttons button {
+  flex: 1;
+  padding: 7px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tc-buttons button:hover {
+  color: var(--text);
+}
+
+.tc-buttons button.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+
+#hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+#credit {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.03em;
+}
+
+#credit strong {
+  color: var(--text);
+}
+
+/* シーニックビュー：一定時間 無操作で UI と山名ラベルをフェードアウト */
+#ui,
+#overlays {
+  transition: opacity 0.7s ease;
+}
+
+body.scenic #ui,
+body.scenic #overlays {
+  opacity: 0;
+}
+
+body.scenic #ui,
+body.scenic #ui > * {
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  #ui {
+    width: 100%;
+    padding: 14px;
+    gap: 10px;
+    background: linear-gradient(to right, rgba(5, 7, 13, 0.55), transparent 92%);
+  }
+  .title-main {
+    font-size: 20px;
+  }
+  #peak-list {
+    max-height: 34vh;
+  }
+}

@@ -1,15 +1,81 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Navara</title>
+  <title>日本の名山巡り 3Dツアー | Navara</title>
   <script type="module" src="./src/main.ts"></script>
 </head>
 
-<body style="margin: 0; overflow: hidden">
+<body>
   <div id="main"></div>
+
+  <!-- 降水（雨・雪）を描く前面キャンバス（クリック透過） -->
+  <canvas id="precip"></canvas>
+
+  <!-- 3D空間に追従する山名ラベル（クリック透過） -->
+  <div id="overlays"></div>
+
+  <!-- UI: タイトル / 山リスト / 環境コントロール -->
+  <div id="ui">
+    <header id="title">
+      <div class="title-text">
+        <div class="title-main">Peaks of Japan</div>
+        <div class="title-sub">A 3D flight over Japan's great mountains</div>
+      </div>
+      <div class="title-actions">
+        <button id="lang-toggle" type="button" aria-label="Switch language">日本語</button>
+        <button id="play-toggle" type="button" aria-label="Play / pause auto-tour" title="Auto-tour">
+          <span class="pt-icon">▶</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="peak-card" class="hidden">
+      <div class="card-rank"></div>
+      <div class="card-name-ja"></div>
+      <div class="card-name-en"></div>
+      <div class="card-elev"></div>
+      <p class="card-desc"></p>
+    </section>
+
+    <nav id="peak-list"></nav>
+
+    <div id="controls">
+      <div id="time-control" class="seg-control">
+        <span class="tc-label">Light</span>
+        <div class="tc-buttons">
+          <button type="button" data-time="morning">Dawn</button>
+          <button type="button" data-time="noon" class="active">Day</button>
+          <button type="button" data-time="evening">Dusk</button>
+        </div>
+      </div>
+
+      <div id="deck">
+        <div class="deck-head">
+          <span class="deck-title">Environment</span>
+          <span class="deck-sub">環境</span>
+        </div>
+        <div class="slider-row" data-key="cloud">
+          <div class="sl-top"><span class="sl-label">Cloud</span><span class="sl-val">0<small>%</small></span></div>
+          <input class="sl" type="range" min="0" max="100" value="0" step="1" />
+        </div>
+        <div class="slider-row" data-key="rain">
+          <div class="sl-top"><span class="sl-label">Rain</span><span class="sl-val">0<small>%</small></span></div>
+          <input class="sl" type="range" min="0" max="100" value="0" step="1" />
+        </div>
+        <div class="slider-row" data-key="snow">
+          <div class="sl-top"><span class="sl-label">Snow</span><span class="sl-val">0<small>%</small></span></div>
+          <input class="sl" type="range" min="0" max="100" value="0" step="1" />
+        </div>
+      </div>
+
+      <div id="hint">Drag to look around · sliders adjust the scene</div>
+    </div>
+
+    <footer id="credit">Built with <strong>Navara</strong> — 3D Map Engine</footer>
+  </div>
 </body>
 
 </html>
