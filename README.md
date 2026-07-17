@@ -51,6 +51,14 @@ pnpm build
 
 > **補足:** 本テンプレートは Navara の各パッケージ（`@navara/*`）をローカルの `externals/*.tgz` から `overrides` で解決します。pnpm 11 は `package.json` の `pnpm.overrides` を読まないため、`packageManager` フィールドで **pnpm 10** に固定しています。`corepack` が有効であれば自動で正しいバージョンが使われます。
 
+## GitHub Pages へのデプロイ
+
+`eukarya-biz.github.io/navara-hw-yamazaki/` で配信するための設定を `vite.config.ts` に入れています。
+
+- **base**: 本番ビルド時のみ `"/navara-hw-yamazaki/"` を設定（ローカル開発は `"/"`）。
+- **ランタイムアセットのコピー**: Navara は大気（atmosphere）・雲（cloud）等のアセットを `new URL("assets/...", import.meta.url)` で読み込みますが、`vite build` はこれらを自動出力しません。`vite.config.ts` のプラグインで `node_modules/@navara/three/dist/assets/` を `dist/assets/assets/` にコピーしています（これが無いと本番で `THREE.EXRLoader` エラーになります）。
+- **自動デプロイ**: `.github/workflows/deploy.yml` が main への push で `pnpm build` → GitHub Pages へデプロイします。**GitHub Pages の Source を「GitHub Actions」に設定**する必要があります（eukarya-biz では情シス／Josys に依頼）。
+
 ## URL パラメータ
 
 | パラメータ | 説明 |
